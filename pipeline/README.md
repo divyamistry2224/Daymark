@@ -1,6 +1,6 @@
 # NYC yellow taxi demand pipeline
 
-The production app serves the versioned replay at [/workspace?demand=1](https://daymark.wise-tapir-6197.chatgpt.site/workspace?demand=1). Its separate monthly economic feed continues to refresh daily. The taxi series is a fixed historical evaluation. November 2026 estimates are predictions from an October 31 cutoff. They do not measure live bookings or unmet demand.
+The production app serves the versioned replay at [/workspace?demand=1](https://daymark.divyamistry2224-642.workers.dev/workspace?demand=1). The separate economic feeds check for new observations when viewed. The taxi series is a fixed historical evaluation. November 2026 estimates are predictions from an October 31 cutoff. They do not measure live bookings or unmet demand.
 
 ## Reproduce the release
 

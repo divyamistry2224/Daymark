@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test";
 // The published-site suite uses the existing deployment, with no preview server.
 const live = process.env.DAYMARK_LIVE === "1";
 const baseURL = live
-  ? "https://daymark.wise-tapir-6197.chatgpt.site"
+  ? "https://daymark.divyamistry2224-642.workers.dev"
   : "http://127.0.0.1:3030";
 export default defineConfig({
   testMatch: "**/dashboard.spec.js",

@@ -1,6 +1,6 @@
 # Daymark · Demand forecasting and capacity planning
 
-[Open Daymark](https://daymark.wise-tapir-6197.chatgpt.site/) · [Try the fleet planner](https://daymark.wise-tapir-6197.chatgpt.site/workspace?demand=1) · [Explore the data](data/README.md) · [Reproduce the model](pipeline/README.md)
+[Open Daymark](https://daymark.divyamistry2224-642.workers.dev/) · [Try the fleet planner](https://daymark.divyamistry2224-642.workers.dev/workspace?demand=1) · [Explore the data](data/README.md) · [Reproduce the model](pipeline/README.md)
 
 **How many vehicles should be on the road on Friday evening?** Daymark forecasts pickups by shift, converts that forecast into a fleet plan, and shows how the plan changes if demand rises or each vehicle takes fewer trips. The NYC case study uses **114,768,748 yellow taxi records** from 30 monthly files.
 
@@ -13,7 +13,7 @@ Teams can also load a monthly CSV or explore 16 public economic indicators, test
 | [Public SQLite database](data/daymark-public.sqlite) | Query 3,656 shift counts, 2,281 economic observations and 224 held-out forecasts offline. |
 | [Source manifest](data/sources.csv) | Inspect all 30 official Parquet URLs, SHA-256 checksums, file sizes and rejected row counts. |
 | [Forecast evaluation](releases/evaluation.json) | Compare the validation and test windows, model settings and predictions for each shift. |
-| [Planning assistant](https://daymark.wise-tapir-6197.chatgpt.site/workspace?assistant=1) | Ask “What if demand falls 5%?” and inspect the selected calculation. |
+| [Planning assistant](https://daymark.divyamistry2224-642.workers.dev/workspace?assistant=1) | Ask “What if demand falls 5%?” and inspect the selected calculation. |
 
 ## Deploy to Cloudflare
 
@@ -31,7 +31,7 @@ With Node.js 24 and `zip` installed, run `npm ci --ignore-scripts`, `npm run bui
 
 ## Demand lab
 
-[Run a two-week fleet planning replay](https://daymark.wise-tapir-6197.chatgpt.site/workspace?demand=1) using real NYC yellow taxi records. Choose a six-hour shift, compare LightGBM with two weekly baselines and change trips per vehicle or the assumed demand adjustment. Inspect the training release, export the daily plan and download the held-out errors. In Assistant try “When is NYC taxi demand highest?”
+[Run a two-week fleet planning replay](https://daymark.divyamistry2224-642.workers.dev/workspace?demand=1) using real NYC yellow taxi records. Choose a six-hour shift, compare LightGBM with two weekly baselines and change trips per vehicle or the assumed demand adjustment. Inspect the training release, export the daily plan and download the held-out errors. In Assistant try “When is NYC taxi demand highest?”
 
 The May 2024–October 2026 run processed 114,768,748 rows across 30 TLC Parquet files with DuckDB. It retained 114,767,976 in-month pickups and excluded 772 outside their file month. November 1–14, 2026 is a historical forecast window. Weighted absolute percentage error (WAPE) divides total absolute forecast error by total observed trips. Lower is better. The raw files total 1,957,316,522 bytes.
 
@@ -45,7 +45,7 @@ The four-week mean remains the default. LightGBM won three of six validation blo
 
 ## Planning assistant and industry workspaces
 
-[Ask the assistant](https://daymark.wise-tapir-6197.chatgpt.site/workspace?assistant=1) about the selected metric. Try “Forecast six months ahead”, “Will we hit our target?” and “What if demand falls 5%?” For a rate metric try “What if rates rise 50 bps?” A follow-up keeps the horizon for that selection. The assistant never automatically updates a plan. Change the selected metric to ask about a different series, including a local CSV.
+[Ask the assistant](https://daymark.divyamistry2224-642.workers.dev/workspace?assistant=1) about the selected metric. Try “Forecast six months ahead”, “Will we hit our target?” and “What if demand falls 5%?” For a rate metric try “What if rates rise 50 bps?” A follow-up keeps the horizon for that selection. The assistant never automatically updates a plan. Change the selected metric to ask about a different series, including a local CSV.
 
 The model in advisor.js learns a multiclass logistic regression from curated example questions using word and character features. It chooses a calculation, then the forecast, benchmark or scenario engine computes the answer. An unknown class and low-margin check handle uncertain inputs. The small training set limits phrasing and scope. Answers are templated, single-metric calculations. Local calculations are the default. Try “Forecast and check accuracy” for two tools in one answer. The optional Browser AI mode needs the browser Prompt API, an eligible device and potentially a model download. Hosted routing needs a signed-in user, D1 and a server-side OPENAI_API_KEY. OpenAI receives only your question, the previous tool name and the horizon with store disabled. Avoid typing confidential information. No rows, targets, account identifiers or chat transcripts are sent automatically. Every returned tool and horizon is validated before one to three local calculations run. Daymark never displays unverified generated numbers. Hosted requests are capped at 20 per account per UTC day and 200 per day for this site. When a model is unavailable, answers are labeled as local calculations. Treat responses as decision support and check the selected metric and period. Chat history stays in memory and resets on reload.
 
@@ -59,17 +59,17 @@ The combined router scored 29/30 on development questions and **26/30 on separat
 
 To reproduce with Node 24, run `npm ci`, download the exact GGUF referenced in `smol.js` outside the checkout, then run `node pipeline/train-router.mjs /path/to/model.gguf`. This checks the file digest, rebuilds `releases/semantic.json` using the same CPU runtime and prints validation and test errors. Run `npm run quality`. For the optional browser test with a real model transfer, run `DAYMARK_MODEL_TEST=1 npx playwright test --project=desktop -g 'Real SmolLM2'`. Runtime licenses are in [THIRD_PARTY.md](THIRD_PARTY.md).
 
-[Industries](https://daymark.wise-tapir-6197.chatgpt.site/workspace?industry=retail) provides five calculators covering inventory orders, shift gaps, dispatch capacity, machine hours and floating-rate interest. Choose a national indicator to open it in Forecast lab or Assistant. National data provides context. Only the finance calculator uses a public value as an editable input. Industry examples are illustrative. Use Set comparison before changing inputs to estimate a cost difference. Download the text brief before reloading.
+[Industries](https://daymark.divyamistry2224-642.workers.dev/workspace?industry=retail) provides five calculators covering inventory orders, shift gaps, dispatch capacity, machine hours and floating-rate interest. Choose a national indicator to open it in Forecast lab or Assistant. National data provides context. Only the finance calculator uses a public value as an editable input. Industry examples are illustrative. Use Set comparison before changing inputs to estimate a cost difference. Download the text brief before reloading.
 
 ## Model monitoring and ingestion
 
-[Model monitor](https://daymark.wise-tapir-6197.chatgpt.site/workspace?monitor=1) compares two groups of six consecutive three-month-ahead backtests per public series. Each origin uses only earlier months of that data vintage. A review flag requires recent weighted absolute percentage error to reach both 1.5 times the previous WAPE and 0.20 percentage points above it. A zero denominator yields an insufficient-data result. This operational rule can flag a temporary change or a revision. It does not establish a structural break and never retrains or promotes a model automatically.
+[Model monitor](https://daymark.divyamistry2224-642.workers.dev/workspace?monitor=1) compares two groups of six consecutive three-month-ahead backtests per public series. Each origin uses only earlier months of that data vintage. A review flag requires recent weighted absolute percentage error to reach both 1.5 times the previous WAPE and 0.20 percentage points above it. A zero denominator yields an insufficient-data result. This operational rule can flag a temporary change or a revision. It does not establish a structural break and never retrains or promotes a model automatically.
 
 The read-only public monitor API is /api/monitor. Revalidating /api/feed/{series} accepts no submitted records or source URLs. Official sources include FRED, BLS series tables, the Census advance grocery table and Federal Reserve G.17. Industrial indexes require a matching 2022 reference year. /api/catalog uses the most recent saved release for each series with a packaged fallback. D1 stores immutable release snapshots and one backtest per series, digest and policy. A single transaction also records check status and history. Detailed attempt logs retain 90 days in five-minute buckets. Failed checks leave the last successful dataset intact. Reviews are separate from refresh warnings, which reflect a failed attempt or 36 hours without a check.
 
 ## Interactive team demo
 
-Open the [sample team board](https://daymark.wise-tapir-6197.chatgpt.site/workspace?team=demo) or select Teams as a guest. Change a status to Closed to compare a forecast against a withheld public observation. Review a sample action, add it to the board, switch roles under View as, and inspect Activity. Reset demo or reload to start over.
+Open the [sample team board](https://daymark.divyamistry2224-642.workers.dev/workspace?team=demo) or select Teams as a guest. Change a status to Closed to compare a forecast against a withheld public observation. Review a sample action, add it to the board, switch roles under View as, and inspect Activity. Reset demo or reload to start over.
 
 The people, budgets and actions are illustrative. Public data comes from the bundled FRED snapshot. Each three-month prediction excludes the last three observations. Results show forecast error and do not establish whether a team action worked. Demo controls use in-memory state in teamDemo.js. They never publish personal actions, issue invitations, save feedback or initiate billing.
 
@@ -79,7 +79,7 @@ Open Teams to create a workspace, generate a single-use invite code, share a sel
 
 ## What to try first
 
-Open [Try a demo](https://daymark.wise-tapir-6197.chatgpt.site/?demo=RSFSDP) to make a choice using real US food service sales. The replay hides the latest three months from training. Reveal the reported value and absolute errors, then open Forecast lab to see how selection performed across multiple cutoffs. The replay uses the packaged release. The live planner checks for updates on selection. Select **Report** on a chart to export an HTML brief containing the selected metric, its source, target and validation results.
+Open [Try a demo](https://daymark.divyamistry2224-642.workers.dev/?demo=RSFSDP) to make a choice using real US food service sales. The replay hides the latest three months from training. Reveal the reported value and absolute errors, then open Forecast lab to see how selection performed across multiple cutoffs. The replay uses the packaged release. The live planner checks for updates on selection. Select **Report** on a chart to export an HTML brief containing the selected metric, its source, target and validation results.
 
 Choose **Industrial production** and open Forecast lab to compare five methods and inspect the ridge regression contribution chart. In Optimizer, set a budget, then compare how often different mixes hit your goal. Select any point, save it as a scenario and turn it into a decision in Action board. The assumptions start as examples.
 
@@ -108,7 +108,7 @@ device persistence + optional authenticated cloud copy (conditional R2 write)
 
 Hospital employment uses the [seasonally adjusted BLS monthly table](https://data.bls.gov/timeseries/CES6562200001) first. When it covers only a rolling window, Daymark validates the series identity and dates, applies revisions to the overlapping months and retains the verified earlier history. It rejects gaps and regressions in coverage. Alternative official sources include the BLS employment report and FRED. The hospital endpoint returns the count rechecked separately from the complete series length.
 
-The visible Overview, Forecast lab and Healthcare views automatically check for updates. A successful public check is cached for six hours, and after a failed check an open view can retry in five minutes. Closing the page stops that timer. The published Daymark site also has a linked daily job at 15:30 UTC. It reads the public catalog, requests each fixed feed to trigger revalidation and verifies the saved monitor results. A copy of this repository requires its own scheduler. [Data studio](https://daymark.wise-tapir-6197.chatgpt.site/workspace?data=1) shows the state of the current tab. Search by metric, sector or series ID, filter by source state, or check one source manually.
+The visible Overview, Forecast lab and Healthcare views automatically check for updates. A successful public check is cached for six hours, and after a failed check an open view can retry in five minutes. Closing the page stops that timer. This Cloudflare deployment checks feeds on demand. Unattended refreshes require a separate scheduler. [Data studio](https://daymark.divyamistry2224-642.workers.dev/workspace?data=1) shows the state of the current tab. Search by metric, sector or series ID, filter by source state, or check one source manually.
 
 In Operations overview, select Backtest to compare the active horizon against repeating the last observed value. The chart plots the reported values and both forecast paths. Download results exports one CSV row per historical cutoff, including the forecast error. The relative win count and weighted absolute percentage error measure different things. A model can win more months and still make larger errors overall.
 
