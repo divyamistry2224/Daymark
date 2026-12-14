@@ -11,7 +11,7 @@
     "db:generate": "drizzle-kit generate",
     "quality": "npm test && node benchmark.js",
     "refresh": "node refresh.js",
-    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "deploy": "node deploy.js",
     "check:worker": "npm run build && wrangler d1 migrations apply DB --local && wrangler deploy --dry-run && node --test cloudflare.test.js"
   },
   "devDependencies": {

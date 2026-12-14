@@ -20,3 +20,4 @@ candidate/
 recovered/
 .DS_Store
 !/data/daymark-public.sqlite
+.daymark-deploy-*.jsonc

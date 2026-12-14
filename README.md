@@ -19,7 +19,7 @@ Teams can also load a monthly CSV or explore 16 public economic indicators, test
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/divyamistry2224/Daymark)
 
-Sign in to Cloudflare, connect GitHub and choose an unused repository name such as `daymark-cloud` for the deployment copy. Use a new D1 database for `DB`. Keep the build and deploy commands set to `npm run build` and `npm run deploy`. The setup replaces the placeholder database ID, applies the five SQL migrations and publishes a public `workers.dev` address. Subsequent deployments track the new copy.
+Connect this repository directly to Cloudflare Workers Builds on `main`, or use the button above to create a separate repository. Set the build command to `npm run build` and the deploy command to `npm run deploy`. The build token needs Worker deployment access and D1 edit access. If the setup has already assigned a database ID, the deployment uses it. Otherwise it finds or creates `daymark-public` in the selected account, applies the SQL migrations and publishes the Worker. Reserve that database name for Daymark. The resolved ID stays in a temporary build file.
 
 The public build offers forecasts, CSV analysis, on-device inference and the team demo. D1 holds public release history and service metrics. Personal plans stay in the browser. The Worker discards incoming identity headers and leaves private accounts, cloud backups, paid inference and checkout disabled. No R2 bucket or paid API key is required. Free plan limits apply.
 
