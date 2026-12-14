@@ -345,7 +345,7 @@ async function scheduledFred(id, checks, base, previous) {
   try {
     const url = "https://raw.githubusercontent.com/divyamistry2224/Daymark/economic-data/fred.json";
     const response = await fetch(url, {
-      redirect: "error",
+      redirect: "manual", // Reject 3xx below without following another origin.
       signal: AbortSignal.timeout(6000),
       cf: { cacheTtl: 300, cacheEverything: true },
     });

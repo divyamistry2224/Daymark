@@ -261,9 +261,12 @@ test("HTTP 520 uses a checked release, preserving verification time in D1 and th
   const DB = openDatabase(":memory:");
   t.after(() => DB.close());
   const { default: app } = await import("./worker.js?refreshChecks");
-  t.mock.method(globalThis, "fetch", async (url) =>
-    String(url).startsWith("https://raw.githubusercontent.com/")
-      ? Response.json({ [id]: item }) : new Response("", { status: 520 }));
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (!String(url).startsWith("https://raw.githubusercontent.com/"))
+      return new Response("", { status: 520 });
+    assert.equal(options.redirect, "manual");
+    return Response.json({ [id]: item });
+  });
   const get = async () => (await app.fetch(new Request("https://app.test/api/feed/" + id), { DB })).json();
   const response = await get();
   assert.equal(response.live, true);
