@@ -1,0 +1,43 @@
+name: Check economic releases
+on:
+  schedule:
+    - cron: '27 4,16 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['pipeline/collect-fred.mjs', 'fred.js', '.github/workflows/economic.yml']
+permissions:
+  contents: write
+concurrency:
+  group: economic-releases
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main' && github.repository == 'divyamistry2224/Daymark'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Update only the public feed branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          snapshot="$RUNNER_TEMP/fred.json"
+          parent=()
+          if git ls-remote --exit-code origin refs/heads/economic-data; then
+            git fetch --depth=1 origin refs/heads/economic-data
+            git show FETCH_HEAD:fred.json > "$snapshot"
+            parent=(-p "$(git rev-parse FETCH_HEAD)")
+          else
+            echo '{}' > "$snapshot"
+          fi
+          node pipeline/collect-fred.mjs "$snapshot"
+          blob=$(git hash-object -w "$snapshot")
+          tree=$(printf '100644 blob %s\tfred.json\n' "$blob" | git mktree)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m 'Verify monthly FRED observations')
+          git push origin "$commit:refs/heads/economic-data"
