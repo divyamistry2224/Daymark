@@ -15,6 +15,16 @@ Teams can also load a monthly CSV or explore 16 public economic indicators, test
 | [Forecast evaluation](releases/evaluation.json) | Compare the validation and test windows, model settings and predictions for each shift. |
 | [Planning assistant](https://daymark.wise-tapir-6197.chatgpt.site/workspace?assistant=1) | Ask “What if demand falls 5%?” and inspect the selected calculation. |
 
+## Deploy to Cloudflare
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/divyamistry2224/Daymark)
+
+Sign in to Cloudflare, connect GitHub and choose an unused repository name such as `daymark-cloud` for the deployment copy. Use a new D1 database for `DB`. Keep the build and deploy commands set to `npm run build` and `npm run deploy`. The setup replaces the placeholder database ID, applies the five SQL migrations and publishes a public `workers.dev` address. Subsequent deployments track the new copy.
+
+The public build offers forecasts, CSV analysis, on-device inference and the team demo. D1 holds public release history and service metrics. Personal plans stay in the browser. The Worker discards incoming identity headers and leaves private accounts, cloud backups, paid inference and checkout disabled. No R2 bucket or paid API key is required. Free plan limits apply.
+
+Check `/api/health` on the deployed hostname for database connectivity and `/workspace?demand=1` for the fleet planner. To test locally after installing dependencies, run `npm run check:worker` and `npx wrangler dev --local`. The other hosting instructions below cover deployments with a trusted authentication proxy.
+
 ## Quick start
 
 With Node.js 24 and `zip` installed, run `npm ci --ignore-scripts`, `npm run build` and `npm start`. Open [localhost:3030](http://localhost:3030/workspace?demand=1). To verify the data and forecast errors offline, run `python pipeline/evidence.py` with Python 3.11 or newer. [Full test instructions](#run-and-test)

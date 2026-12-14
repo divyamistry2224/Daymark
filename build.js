@@ -54,7 +54,8 @@ media["/assets/wllama.wasm"] = read(
 const list = readdirSync(".").filter((f) =>
   /^[a-zA-Z0-9_.-]+\.(js|html|css|json|md)$/.test(f),
 );
-const zip64 = execFileSync(
+// Workers Builds serves the source archive directly from GitHub.
+const zip64 = process.env.WORKERS_CI === "1" ? "" : execFileSync(
   "zip",
   [
     "-qr",
@@ -73,6 +74,8 @@ const zip64 = execFileSync(
     "db",
     "drizzle",
     "drizzle.config.ts",
+    "wrangler.jsonc",
+    ".node-version",
     ".gitignore",
     ".env.example",
     "-x",

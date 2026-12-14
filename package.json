@@ -10,13 +10,23 @@
     "dev": "node local.js",
     "db:generate": "drizzle-kit generate",
     "quality": "npm test && node benchmark.js",
-    "refresh": "node refresh.js"
+    "refresh": "node refresh.js",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "check:worker": "npm run build && wrangler d1 migrations apply DB --local && wrangler deploy --dry-run && node --test cloudflare.test.js"
   },
   "devDependencies": {
     "@playwright/test": "1.57.0",
     "@wllama/wllama": "2.3.7",
     "drizzle-kit": "0.31.8",
     "drizzle-orm": "0.45.2",
-    "jsdom": "26.1.0"
+    "jsdom": "26.1.0",
+    "wrangler": "4.173.1"
+  },
+  "cloudflare": {
+    "bindings": {
+      "DB": {
+        "description": "Create a new D1 database for public data releases, forecast monitoring and service health."
+      }
+    }
   }
 }

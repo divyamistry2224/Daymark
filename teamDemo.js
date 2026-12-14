@@ -136,7 +136,7 @@ export function createDemo(series) {
  )}</select></label></div>
  <div class="demoTotals"><strong>${count} actions</strong><strong>$${number(total())} budget</strong><strong>${closed} closed</strong></div></section>
  <div class="between demoInfo"><p>Sample people, actions and budgets. Real FRED data. Edits stay in this tab until reload.</p>
- ${guest ? '<a href="/signin-with-chatgpt" target="_top">Sign in for real teams</a>' : '<a href="/workspace?team=mine">My teams</a>'}</div>
+ ${guest ? '<a href="/workspace">Personal dashboard</a>' : '<a href="/workspace?team=mine">My teams</a>'}</div>
  <div class="between"><div class="ranges">${["Board", "Members", "Activity"].map((t) => `<button data-demo="${t}" aria-pressed="${state.tab === t}">${t}</button>`).join("")}</div>
  <button class="chip" data-demo="reset">Reset demo</button></div>
  <div class="teamnotice" role="status"></div>
