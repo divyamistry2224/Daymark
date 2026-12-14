@@ -67,6 +67,14 @@ To reproduce with Node 24, run `npm ci`, download the exact GGUF referenced in `
 
 The read-only public monitor API is /api/monitor. Revalidating /api/feed/{series} accepts no submitted records or source URLs. Official sources include FRED, BLS series tables, the Census advance grocery table and Federal Reserve G.17. Industrial indexes require a matching 2022 reference year. /api/catalog uses the most recent saved release for each series with a packaged fallback. D1 stores immutable release snapshots and one backtest per series, digest and policy. A single transaction also records check status and history. Detailed attempt logs retain 90 days in five-minute buckets. Failed checks leave the last successful dataset intact. Reviews are separate from refresh warnings, which reflect a failed attempt or 36 hours without a check.
 
+### When a data provider is unreachable
+
+Cloudflare sometimes receives HTTP 520 from FRED. The Worker can read the Federal Reserve G.17 total industrial production index (B50001, seasonally adjusted, 2022 base) and the Census advance retail tables directly. Total retail and food service sales combine retail excluding food services with food services and drinking places for matching months.
+
+Twice a day a separate GitHub runner checks six official FRED series. It publishes monthly observations from 2015 onward, source URLs, check times and SHA-256 digests on the [economic-data branch](https://github.com/divyamistry2224/Daymark/blob/economic-data/fred.json). Only the fixed public sources are accepted. When direct sources fail, the Worker validates the scheduled copy, checks monthly continuity and rejects a shorter history or a check older than 26 hours. The dashboard labels this route **FRED via GitHub Actions** and shows the original check date. A failed upstream fetch cannot renew the timestamp. If all sources fail, Daymark keeps the previous values and warns about the failed check.
+
+Run `node pipeline/check-hosted.mjs` to check the public endpoints and compare all 16 digests with D1 monitoring data. Forks need their own schedule, public data branch and Worker hostname.
+
 ## Interactive team demo
 
 Open the [sample team board](https://daymark.divyamistry2224-642.workers.dev/workspace?team=demo) or select Teams as a guest. Change a status to Closed to compare a forecast against a withheld public observation. Review a sample action, add it to the board, switch roles under View as, and inspect Activity. Reset demo or reload to start over.
@@ -108,11 +116,11 @@ device persistence + optional authenticated cloud copy (conditional R2 write)
 
 Hospital employment uses the [seasonally adjusted BLS monthly table](https://data.bls.gov/timeseries/CES6562200001) first. When it covers only a rolling window, Daymark validates the series identity and dates, applies revisions to the overlapping months and retains the verified earlier history. It rejects gaps and regressions in coverage. Alternative official sources include the BLS employment report and FRED. The hospital endpoint returns the count rechecked separately from the complete series length.
 
-The visible Overview, Forecast lab and Healthcare views automatically check for updates. A successful public check is cached for six hours, and after a failed check an open view can retry in five minutes. Closing the page stops that timer. This Cloudflare deployment checks feeds on demand. Unattended refreshes require a separate scheduler. [Data studio](https://daymark.divyamistry2224-642.workers.dev/workspace?data=1) shows the state of the current tab. Search by metric, sector or series ID, filter by source state, or check one source manually.
+The visible Overview, Forecast lab and Healthcare views automatically check for updates. A successful public check is cached for six hours, and after a failed check an open view can retry in five minutes. Closing the page stops that timer. The [economic refresh workflow](.github/workflows/economic.yml) also checks all 16 live endpoints at 04:27 and 16:27 UTC, verifies the returned digests and checks the stored backtests. [Data studio](https://daymark.divyamistry2224-642.workers.dev/workspace?data=1) shows the state of the current tab. Search by metric, sector or series ID, filter by source state, or check one source manually.
 
 In Operations overview, select Backtest to compare the active horizon against repeating the last observed value. The chart plots the reported values and both forecast paths. Download results exports one CSV row per historical cutoff, including the forecast error. The relative win count and weighted absolute percentage error measure different things. A model can win more months and still make larger errors overall.
 
-The public feed adapter requests updates on selection and manual refresh, with a six-hour cache. The server checks series identity and date coverage before using the response. Data releases lag calendar time. A bundled snapshot keeps the application usable during upstream failures. The client labels the check date separately from the observation month. Open Data studio for original sources. Refreshing the page resets public data to that snapshot until rechecked.
+The public feed adapter requests updates on selection and manual refresh, with a six-hour cache. The server checks series identity and date coverage before using the response. Data releases lag calendar time. A bundled snapshot keeps the application usable during upstream failures. The client labels the check date separately from the observation month. Open Data studio for original sources. Reloading the dashboard retrieves current release metadata from D1. Offline copies remain labeled as saved data.
 
 ## Methods and boundaries
 

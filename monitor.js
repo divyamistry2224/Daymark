@@ -34,6 +34,7 @@ export async function persistObservation(
   provider,
   verified,
   reason = "",
+  attempted = checked,
 ) {
   const digest = await fingerprint(rows);
   const changes = differences(baseline, rows);
@@ -81,7 +82,7 @@ export async function persistObservation(
     );
     batch.push(
       stmt(
-        "INSERT INTO refreshes (series,slot,checked,digest,revisions,added) VALUES (?,?,?,?,?,?) ON CONFLICT(series,slot) DO UPDATE SET checked=excluded.checked,digest=excluded.digest,revisions=excluded.revisions,added=excluded.added WHERE excluded.checked>refreshes.checked AND excluded.digest<>refreshes.digest",
+        "INSERT INTO refreshes (series,slot,checked,digest,revisions,added) VALUES (?,?,?,?,?,?) ON CONFLICT(series,slot) DO UPDATE SET checked=excluded.checked,digest=excluded.digest,revisions=excluded.revisions,added=excluded.added WHERE excluded.checked>refreshes.checked",
         id,
         Math.floor(ms / 21600000),
         checked,
@@ -95,7 +96,7 @@ export async function persistObservation(
     stmt(
       "INSERT INTO feed_state (series,attempted,ok,provider,verified,period,digest) VALUES(?,?,?,?,?,?,?) ON CONFLICT(series) DO UPDATE SET attempted=excluded.attempted,ok=excluded.ok,provider=excluded.provider,verified=excluded.verified,period=excluded.period,digest=excluded.digest WHERE excluded.attempted>=feed_state.attempted",
       id,
-      checked,
+      attempted,
       reason ? 0 : 1,
       provider,
       verified,
@@ -105,10 +106,10 @@ export async function persistObservation(
   );
   batch.push(
     stmt(
-      "INSERT OR IGNORE INTO ingest_log (series,slot,attempted,outcome,provider,digest,verified,reason) VALUES(?,?,?,?,?,?,?,?)",
+      "INSERT INTO ingest_log (series,slot,attempted,outcome,provider,digest,verified,reason) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(series,slot) DO UPDATE SET attempted=excluded.attempted,outcome=excluded.outcome,provider=excluded.provider,digest=excluded.digest,verified=excluded.verified,reason=excluded.reason WHERE excluded.attempted>ingest_log.attempted",
       id,
-      Math.floor(ms / 300000),
-      checked,
+      Math.floor(Date.parse(attempted) / 300000),
+      attempted,
       reason ? "fallback" : "verified",
       provider,
       digest,
@@ -130,6 +131,7 @@ export async function monitorReport(db) {
   const { results } = await db
     .prepare(
       `SELECT f.series,f.digest,f.attempted,f.ok,f.provider,f.verified,f.period,
+    (SELECT MAX(r.checked) FROM refreshes r WHERE r.series=f.series AND r.digest=f.digest) AS sourceChecked,
     m.status,m.evaluated,m.reference,m.recent,m.baseline,m.details,
     (SELECT reason FROM ingest_log l WHERE l.series=f.series ORDER BY slot DESC LIMIT 1) AS reason
     FROM feed_state f LEFT JOIN model_scores m ON f.series=m.series AND f.digest=m.digest AND m.policy=?`,
@@ -149,14 +151,15 @@ export async function publicCatalog(db, seed) {
   if (!db) return seed;
   const { results } = await db
     .prepare(
-      `SELECT r.series,r.payload,r.period,f.checked FROM releases r
+      `SELECT r.series,r.payload,r.period,f.checked,s.ok,s.provider,s.verified FROM releases r
+   LEFT JOIN feed_state s ON s.series=r.series AND s.digest=r.digest
    JOIN refreshes f ON r.series=f.series AND r.digest=f.digest
    WHERE f.slot=(SELECT MAX(s.slot) FROM refreshes s WHERE s.series=r.series)`,
     )
     .bind()
     .all();
   const series = { ...seed.series },
-    dates = {};
+    dates = {}, checks = {};
   for (const r of results) {
     if (
       !Object.hasOwn(series, r.series) ||
@@ -165,8 +168,12 @@ export async function publicCatalog(db, seed) {
       continue;
     series[r.series] = JSON.parse(r.payload);
     dates[r.series] = r.checked;
+    if (r.ok && r.verified > 0 && Date.now() - Date.parse(r.checked) <
+        (r.provider === "FRED via GitHub Actions" ? 26 : 36) * 3600000)
+      checks[r.series] = { via: r.provider, verified: r.verified, live: true };
+    else if (r.ok === 0) checks[r.series] = { problem: true };
   }
-  return { ...seed, series, dates };
+  return { ...seed, series, dates, checks };
 }
 
 // Only public series are eligible for the release archive. Keep this separate

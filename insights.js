@@ -13,7 +13,8 @@ const month = (x) =>
     timeZone: "UTC",
   });
 const stale = (r) =>
-  !r.ok || Date.now() - Date.parse(r.attempted) > 36 * 3600000;
+  !r.ok || Date.now() - Date.parse(r.sourceChecked || r.attempted) >
+    (r.provider === "FRED via GitHub Actions" ? 26 : 36) * 3600000;
 const badge = (r) =>
   r.status === "review"
     ? '<span class="flag review">Review</span>'
@@ -29,7 +30,7 @@ const delta = (r) =>
 const name = (r) => sources[r.series][0];
 const checked = (r) =>
   r.attempted
-    ? new Date(r.attempted).toISOString().slice(0, 16).replace("T", " ") +
+    ? new Date(r.ok && r.sourceChecked || r.attempted).toISOString().slice(0, 16).replace("T", " ") +
       " UTC"
     : "No check yet";
 function profile(r) {
@@ -147,7 +148,7 @@ export async function wireMonitor(host, download) {
             [
               r.series,
               r.period,
-              r.attempted,
+              r.sourceChecked || r.attempted,
               r.ok,
               r.status,
               r.reference,

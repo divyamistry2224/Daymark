@@ -106,6 +106,7 @@ const code =
     "demand.js",
     "validate.js",
     "ledger.js",
+    "fred.js",
     "monitor.js",
     "routing.js",
     "cloud.js",

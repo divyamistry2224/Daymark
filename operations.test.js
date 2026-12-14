@@ -223,3 +223,72 @@ test("R2 public archive survives D1 outage, rejects private keys and checks inte
     "D1",
   );
 });
+
+import { validateFredRelease, fredUrl } from "./fred.js";
+import { retailTotal } from "./series.js";
+import { fingerprint as releaseHash } from "./ledger.js";
+
+async function scheduledSample(id, time) {
+  const rows = seed.series[id];
+  return {
+    id, url: fredUrl(id), checked: time,
+    csv: ["observation_date," + id, ...rows.map(([m, v]) => m + "-01," + v)].join("\n"),
+    digest: await releaseHash(rows),
+  };
+}
+
+test("Scheduled releases reject stale, future, misidentified, revised without digest, and incomplete data", async () => {
+  const id = "GS10", baseline = seed.series[id];
+  const now = Date.parse(baseline.at(-1)[0] + "-20T01:00:00Z");
+  const item = await scheduledSample(id, new Date(now).toISOString());
+  const read = (patch = {}, time = now) => validateFredRelease(id, { ...item, ...patch }, baseline, time);
+  assert.deepEqual(await read(), baseline);
+  await assert.rejects(read({}, now + 27 * 3600000));
+  await assert.rejects(read({}, now - 120000));
+  await assert.rejects(read({ id: "FEDFUNDS" }));
+  await assert.rejects(read({ url: fredUrl("HOUST") }));
+  await assert.rejects(read({ csv: item.csv.replace(/,\d+\.\d+$/, ",500.75") }));
+  await assert.rejects(read({ csv: item.csv.split("\n").slice(0,-1).join("\n") }));
+  await assert.rejects(read({ digest: "wrong" }));
+});
+
+test("HTTP 520 uses a checked release, preserving verification time in D1 and the catalog", async (t) => {
+  const id = "HOUST";
+  const baseTime = Date.parse(seed.series[id].at(-1)[0] + "-25T12:00:00Z");
+  t.mock.method(Date, "now", () => baseTime);
+  const checked = new Date(baseTime - 60000).toISOString();
+  const item = await scheduledSample(id, checked);
+  const DB = openDatabase(":memory:");
+  t.after(() => DB.close());
+  const { default: app } = await import("./worker.js?refreshChecks");
+  t.mock.method(globalThis, "fetch", async (url) =>
+    String(url).startsWith("https://raw.githubusercontent.com/")
+      ? Response.json({ [id]: item }) : new Response("", { status: 520 }));
+  const get = async () => (await app.fetch(new Request("https://app.test/api/feed/" + id), { DB })).json();
+  const response = await get();
+  assert.equal(response.live, true);
+  assert.equal(response.checked, checked);
+  assert.equal(response.via, "FRED via GitHub Actions");
+  assert.equal((await get()).cached, true);
+  const catalog = await publicCatalog(DB, seed);
+  assert.equal(catalog.dates[id], checked);
+  assert.equal(catalog.checks[id].verified, item.csv.split("\n").length - 1);
+  assert.equal((await monitorReport(DB)).signals.find((s) => s.series === id).sourceChecked, checked);
+  Date.now.mock.mockImplementation(() => baseTime + 28 * 3600000);
+  assert.equal((await get()).live, false);
+  const saved = await publicCatalog(DB, seed);
+  assert.equal(saved.checks[id].problem, true);
+  assert.equal(saved.dates[id], checked);
+  assert.deepEqual(saved.series[id], seed.series[id]);
+});
+
+test("Census totals match retail and food by month and exclude seasonal factors", () => {
+  const table = (name, n, start = 2015) => name + "\nYEAR JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC\n" +
+    [start,start+1,start+2].map((year) => year + " " + Array(12).fill(n).join(" ")).join("\n") +
+    "\nSEASONAL FACTORS\n2015 1 1";
+  const retail = table("RETAIL TOTAL (EXCL. FOOD SERVICES)", 220);
+  const food = table("FOOD SERVICES & DRINKING PLACES", 14);
+  assert.deepEqual(retailTotal(retail, food).at(-1), ["2017-12",234]);
+  assert.throws(() => retailTotal(food, retail));
+  assert.throws(() => retailTotal(retail, table("FOOD SERVICES & DRINKING PLACES", 14, 2016)));
+});

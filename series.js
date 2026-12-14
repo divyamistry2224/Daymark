@@ -293,11 +293,14 @@ export function officialLink(id, via) {
       }[id] || id)
     );
   if (via === "Census")
-    return "https://www.census.gov/retail/marts/www/adv44510.txt";
+    return id === "RSAFS"
+      ? "https://www.census.gov/retail/marts/www/adv44000.txt"
+      : "https://www.census.gov/retail/marts/www/adv" +
+        (id === "RSFSDP" ? "72200" : "44510") + ".txt";
   if (via === "Federal Reserve")
     return (
       "https://www.federalreserve.gov/releases/g17/Revisions/Current/ipdisk/ip_" +
-      (id === "IPG311S" ? "sa" : "nsa") +
+      (id === "IPG311S" || id === "INDPRO" ? "sa" : "nsa") +
       ".txt"
     );
   return "https://fred.stlouisfed.org/series/" + id;
@@ -306,9 +309,14 @@ export function officialLink(id, via) {
 // The annual revision and the regular G.17 file can use different index bases.
 // Refuse to compare forecasts across different base years.
 export function agencyRows(id, text) {
-  const code = { IPG311S: "G311", IPG2211A2N: "G2211A2" }[id];
-  if (id === "RSGCS") {
-    if (!/^GROCERY STORES\s+YEAR\s+JAN\s+FEB/.test(text))
+  const code = { IPG311S: "G311", IPG2211A2N: "G2211A2", INDPRO: "B50001" }[id];
+  const title = {
+    RSGCS: "GROCERY STORES",
+    RSFSDP: "FOOD SERVICES & DRINKING PLACES",
+    retailOnly: "RETAIL TOTAL (EXCL. FOOD SERVICES)",
+  }[id];
+  if (title) {
+    if (!text.startsWith(title) || !/^\s+YEAR\s+JAN\s+FEB/.test(text.slice(title.length)))
       throw Error("Wrong retail table");
     text = text.split("SEASONAL FACTORS")[0];
   } else if (!code || !text.includes('"' + code + ":"))
@@ -335,4 +343,15 @@ export function agencyRows(id, text) {
       throw Error("Unexpected index base");
   }
   return rows;
+}
+
+// Both advance tables are monthly, seasonally adjusted, in USD millions.
+export function retailTotal(retailText, foodText) {
+  const retail = agencyRows("retailOnly", retailText);
+  const food = agencyRows("RSFSDP", foodText);
+  if (retail.length !== food.length) throw Error("Unmatched Census releases");
+  return retail.map(([month, amount], i) => {
+    if (food[i][0] !== month) throw Error("Unmatched Census months");
+    return [month, amount + food[i][1]];
+  });
 }

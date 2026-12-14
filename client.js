@@ -135,12 +135,13 @@ function validCatalog(data) {
     return false;
   }
 }
-let catalog;
+let catalog, onlineCatalog = false;
 try {
   const r = await fetch("/api/catalog", { signal: AbortSignal.timeout(12000) });
   if (!r.ok) throw Error();
   catalog = await r.json();
   if (!validCatalog(catalog)) throw Error();
+  onlineCatalog = true;
   try {
     storage.setItem("daymark-public-data", JSON.stringify(catalog));
   } catch {}
@@ -169,6 +170,7 @@ const publicData = Object.entries(sources).map(
     provider,
     rows: catalog.series[id],
     checked: catalog.dates?.[id] || catalog.checked,
+    ...(onlineCatalog ? catalog.checks?.[id] : {}),
   }),
 );
 const metrics = () => [...state.custom, ...publicData];
@@ -1448,7 +1450,10 @@ function studio() {
             esc(officialLink(m.id, m.via)) +
             '">' +
             esc(m.provider) +
-            "</a>"
+            "</a>" +
+            (m.id === "RSAFS" && m.via === "Census"
+              ? ' · <a target="_blank" rel="noopener" href="' + officialLink("RSFSDP", "Census") + '">Food services</a>'
+              : "")
           : "Private CSV",
         m.provider
           ? btn("history", "History", m.id, "plain") +

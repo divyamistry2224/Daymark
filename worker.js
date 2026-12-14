@@ -1,3 +1,4 @@
+import { fredIds, validateFredRelease } from "./fred.js";
 import { demandService } from "./demand.js";
 import { assistantRoute } from "./cloud.js";
 import {
@@ -13,6 +14,7 @@ import { validState } from "./validate.js";
 import { archive, history, latestFeed, recordFeed } from "./ledger.js";
 import {
   agencyRows,
+  retailTotal,
   officialLink,
   sources,
   parseFeed,
@@ -337,7 +339,32 @@ async function hospitalRelease(checks, baseline) {
   throw Error("Hospital history unavailable");
 }
 
-async function officialRelease(id, checks, base) {
+async function scheduledFred(id, checks, base, previous) {
+  const info = { source: "FRED via GitHub Actions" };
+  checks.push(info);
+  try {
+    const url = "https://raw.githubusercontent.com/divyamistry2224/Daymark/economic-data/fred.json";
+    const response = await fetch(url, {
+      redirect: "error",
+      signal: AbortSignal.timeout(6000),
+      cf: { cacheTtl: 300, cacheEverything: true },
+    });
+    info.status = response.status;
+    if (!response.ok) throw Error("Scheduled release unavailable");
+    const release = (await response.json())[id];
+    const rows = await validateFredRelease(id, release, base);
+    if (previous && Date.parse(release.checked) < Date.parse(previous))
+      throw Error("Older check");
+    info.period = rows.at(-1)[0];
+    info.updated = rows.length;
+    info.checked = release.checked;
+    return { rows, via: info.source, checked: release.checked };
+  } catch {
+    info.reason = "Scheduled release unavailable, invalid or stale";
+    throw Error("No fresh FRED release");
+  }
+}
+async function officialRelease(id, checks, base, previous) {
   try {
     return { rows: await readFred(id, base, checks), via: "FRED" };
   } catch {}
@@ -348,9 +375,9 @@ async function officialRelease(id, checks, base) {
       PAYEMS: "CES0000000001",
     }[id] || (id.startsWith("CES") ? id : null);
   const agency =
-    id === "RSGCS"
+    ["RSGCS", "RSFSDP", "RSAFS"].includes(id)
       ? "Census"
-      : ["IPG311S", "IPG2211A2N"].includes(id)
+      : ["IPG311S", "IPG2211A2N", "INDPRO"].includes(id)
         ? "Federal Reserve"
         : null;
   const urls = [
@@ -373,9 +400,19 @@ async function officialRelease(id, checks, base) {
       info.status = r.status;
       if (!r.ok) continue;
       const html = await r.text();
+      let food;
+      if (id === "RSAFS" && source === "Census") {
+        info.component = officialLink("RSFSDP", "Census");
+        const second = await fetch(info.component, {
+          signal: AbortSignal.timeout(8000),
+          cf: { cacheTtl: 21600, cacheEverything: true },
+        });
+        if (!second.ok) throw Error("Missing food service sales");
+        food = await second.text();
+      }
       const rows =
         source === agency
-          ? agencyRows(id, html)
+          ? (food !== undefined ? retailTotal(html, food) : agencyRows(id, html))
           : source === "FRED table"
             ? hospitalTable(html, id)
             : recentHospital(
@@ -396,6 +433,7 @@ async function officialRelease(id, checks, base) {
       info.reason = "Invalid source or coverage";
     }
   }
+  if (fredIds.includes(id)) return scheduledFred(id, checks, base, previous);
   throw Error("Missing release");
 }
 function decodeAsset(data) {
@@ -501,7 +539,7 @@ async function dispatch(request, env) {
     let phase = "FRED";
     try {
       const baseline = old?.rows || economic.series[id];
-      let rows,
+      let rows, sourceTime,
         via = "FRED";
       if (id === "CES6562200001") {
         phase = "Hospital releases";
@@ -511,9 +549,11 @@ async function dispatch(request, env) {
           phase = "FRED";
           rows = await readFred(id, baseline, checks);
         }
-      } else ({ rows, via } = await officialRelease(id, checks, baseline));
+      } else ({ rows, via, checked: sourceTime } =
+        await officialRelease(id, checks, baseline, old?.checked));
       phase = "Archive";
-      const checked = new Date().toISOString();
+      const attempted = new Date().toISOString();
+      const checked = sourceTime || attempted;
       const verified = checks.at(-1)?.updated || rows.length;
       const saved = await persistObservation(
         env.DB,
@@ -523,6 +563,8 @@ async function dispatch(request, env) {
         checked,
         via,
         verified,
+        "",
+        attempted,
       );
       const value = {
         ...saved,

@@ -41,3 +41,18 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           commit=$(git commit-tree "$tree" "${parent[@]}" -m 'Verify monthly FRED observations')
           git push origin "$commit:refs/heads/economic-data"
+  refresh:
+    needs: collect
+    if: always() && github.repository == 'divyamistry2224/Daymark' && github.ref == 'refs/heads/main' && github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node pipeline/check-hosted.mjs
