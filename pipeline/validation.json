@@ -1,0 +1,12 @@
+{
+"forecast":["What level should we anticipate next quarter?","What is our projected volume in two months?","Give me an estimate for the coming month"],
+"risk":["Will our numbers reach the goal?","Are we likely to miss the target?","How big is our shortfall?"],
+"accuracy":["How good were our earlier forecasts?","Can we trust the predictions?","How accurate was it?"],
+"trend":["What has changed since last year?","Has demand gone up lately?","Show recent movement"],
+"model":["Which forecasting method ranked first?","Why was that algorithm chosen?","What model did we pick?"],
+"stress":["What if demand falls 5%?","Simulate a 7% decline","How would a 50 bps increase affect us?"],
+"plan":["Which steps would you recommend?","How should our team respond?","What can we do about it?"],
+"source":["Where did you obtain the data?","How old is this dataset?","When did you check the figures?"],
+"taxi":["When is NYC taxi demand highest?","Find the peak shift for yellow cabs","How many taxi pickups are expected?"],
+"unknown":["Tell me a bedtime story","Email our plans","What is the weather like?"]
+}

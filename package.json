@@ -1,0 +1,22 @@
+{
+  "name": "daymark",
+  "version": "5.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npm run build --silent && node --test test.js quality.test.js ui.test.js service.test.js team-ui.test.js recovery.test.js home.test.js advisor.test.js operations.test.js demand.test.js smol.test.js",
+    "build": "node build.js",
+    "start": "node local.js",
+    "dev": "node local.js",
+    "db:generate": "drizzle-kit generate",
+    "quality": "npm test && node benchmark.js",
+    "refresh": "node refresh.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0",
+    "@wllama/wllama": "2.3.7",
+    "drizzle-kit": "0.31.8",
+    "drizzle-orm": "0.45.2",
+    "jsdom": "26.1.0"
+  }
+}

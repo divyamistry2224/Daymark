@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Test an operational target against real economic data. Compare forecasts, simulate budgets and review the outcome with your team."
+    />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/theme.css" />
+    <title>Daymark · Operations planning</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/capacity.css" />
+  </head>
+  <body>
+    <aside>
+      <a class="brand" href="/" aria-label="Daymark home"
+        ><img src="/mark.svg" width="36" height="36" alt="" />Daymark</a
+      >
+      <select id="mobileMenu" aria-label="Workspace navigation"></select>
+      <nav aria-label="Workspace navigation"></nav>
+      <div class="bottom">
+        <div id="sync"></div>
+        <a href="/source.zip">Download source</a>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <span id="crumb">Planning workspace</span>
+        <div class="flex">
+          <button id="tour" data-a="tour">Try a demo</button>
+          <button id="import">＋ Import CSV</button
+          ><button class="primary" id="newPlan">New plan</button>
+        </div>
+      </header>
+      <div id="catalogMessage" role="status"></div>
+      <div id="saveWarning" hidden role="alert">
+        <span id="saveMessage"></span>
+        <button data-a="backup">Download backup</button>
+        <button data-a="reload">Reload</button>
+      </div>
+      <noscript>Enable JavaScript to open Daymark.</noscript>
+      <div id="content" aria-live="polite">Loading monthly observations…</div>
+    </main>
+    <dialog aria-labelledby="modalTitle">
+      <div class="between">
+        <h2 id="modalTitle"></h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <div id="modal"></div>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+    <script src="/client.js" type="module"></script>
+  </body>
+</html>

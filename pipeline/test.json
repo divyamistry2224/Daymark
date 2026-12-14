@@ -1,0 +1,12 @@
+{
+ "forecast":["Where will this metric land next month?","Predict the value in four months","What are sales expected to be?"],
+ "risk":["Are we meeting the monthly objective?","What is the chance we miss our goal?","Measure the gap against target"],
+ "accuracy":["Did past predictions work well?","What was the WAPE?","Show the backtest results"],
+ "trend":["How fast has this been growing?","Show the latest reading","Change since the previous month"],
+ "model":["How was the winning model picked?","Which algorithm came out on top?","What method did you use to forecast this?"],
+ "stress":["Test a drop of 4%","What if volumes shrink?","What happens if rates climb by 25 basis points?"],
+ "plan":["Any recommendations for my team?","What would you do next?","Help me decide on a course of action"],
+ "source":["Which agency published these numbers?","When was it last updated?","Where is the original data?"],
+ "taxi":["Busiest time for NYC taxis?","When should we deploy yellow cabs?","Find the TLC demand peak"],
+ "unknown":["Buy stock for me","What is the population of India?","Send this result to the team"]
+}

@@ -1,0 +1,249 @@
+#demandLab {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.tripIntro {
+  padding: 25px 28px;
+  border-radius: 14px;
+  background: #142b50;
+  color: #fff;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 24px;
+}
+.tripIntro span {
+  color: #a9c9ff;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-weight: 650;
+}
+.tripIntro h2 {
+  margin: 6px 0;
+  font-size: clamp(1.32rem, 1.8vw, 1.72rem);
+  line-height: 1.2;
+}
+.tripIntro p {
+  color: #d4e0f6;
+  font-size: 0.94rem;
+}
+.capacityGrid,
+.evidenceGrid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1.85fr) minmax(285px, 1fr);
+}
+.evidenceGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+#demandLab select {
+  padding-right: 35px;
+}
+.shiftInputs,
+.runCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+}
+.shiftInputs label {
+  display: block;
+  font-size: 0.92rem;
+  color: #384c66;
+  font-weight: 580;
+}
+.shiftInputs input,
+.shiftInputs select {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  font-size: 1rem;
+}
+#changeLabel {
+  float: right;
+  color: var(--blue);
+}
+.shiftInputs input[type="range"] {
+  accent-color: var(--blue);
+}
+.shiftInputs .chip,
+.runCard .chip {
+  justify-self: start;
+}
+.shiftSummary {
+  display: flex;
+  gap: 5%;
+  margin: 25px 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.shiftSummary strong {
+  color: var(--sea);
+  font-weight: 650;
+  display: block;
+  font-size: clamp(1.35rem, 2vw, 1.84rem);
+  letter-spacing: -0.04em;
+}
+.shiftSummary div:last-child strong {
+  color: var(--blue);
+}
+.dayBars {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 1.5%;
+  padding: 0 2px;
+  margin: 30px 0 19px;
+}
+.dayBar {
+  position: relative;
+  text-align: center;
+  cursor: crosshair;
+}
+.dayBar div {
+  height: 156px;
+  display: flex;
+  align-items: flex-end;
+  background: #f2f6fc;
+  border-radius: 5px;
+}
+.dayBar i {
+  display: block;
+  border-radius: 5px;
+  width: 100%;
+  background: #93b6f5;
+}
+.dayBar.peak i,
+.dayBar:hover i,
+.dayBar:focus i {
+  background: var(--blue);
+}
+.dayBar span {
+  font-size: 0.86rem;
+  color: var(--muted);
+  display: block;
+  margin-top: 7px;
+}
+.dayBar small {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  background: var(--sea);
+  padding: 5px 10px;
+  white-space: nowrap;
+  display: none;
+  z-index: 2;
+  border-radius: 7px;
+}
+.dayBar:focus small,
+.dayBar:hover small {
+  display: block;
+}
+.dayBar:nth-child(-n + 5) small {
+  left: 0;
+  transform: none;
+}
+.dayBar:nth-last-child(-n + 5) small {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+.demandChart details {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 14px;
+}
+.runCard p,
+.runCard dl,
+.runScores,
+.dayList {
+  color: #4c607a;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.runCard h3,
+.runCard details p {
+  margin: 13px 0;
+  font-size: 0.92rem;
+}
+.runScores > div,
+.dayList > div {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.runScores > div > *:not(:first-child),
+.dayList > div > *:not(:first-child) {
+  text-align: right;
+}
+.runScores > div:first-child,
+.dayList > div:first-child {
+  font-size: 0.86rem;
+}
+.runScores strong {
+  color: var(--sea);
+}
+.runScores small {
+  display: block;
+  color: var(--blue);
+  font-weight: 600;
+}
+.runCard details .runScores > div {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  font-size: 0.86rem;
+}
+.runFacts {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 10px 12px;
+  margin: 0;
+}
+.runFacts dd {
+  text-align: right;
+  margin: 0;
+  color: var(--sea);
+  font-weight: 600;
+}
+.runCard code {
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1100px) {
+  .capacityGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(244px, 0.65fr);
+  }
+  .tripIntro {
+    grid-template-columns: 1.2fr 1fr;
+  }
+}
+@media (max-width: 800px), (min-width: 921px) and (max-width: 1010px) {
+  .capacityGrid,
+  .evidenceGrid,
+  .tripIntro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tripIntro {
+    padding: 22px;
+    gap: 19px;
+  }
+  .shiftSummary {
+    gap: 4%;
+    font-size: 0.84rem;
+  }
+  .shiftSummary strong {
+    font-size: 1.2rem;
+  }
+  .dayBar div {
+    height: 128px;
+  }
+  .runCard details .runScores > div {
+    font-size: 0.78rem;
+    gap: 3px;
+  }
+}
