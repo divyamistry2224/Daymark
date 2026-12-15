@@ -1,4 +1,4 @@
-name: Publish Daymark preview
+name: Build Daymark preview
 on:
   workflow_dispatch:
   push:
@@ -6,26 +6,14 @@ on:
     paths: ['home.*', 'series.js', 'theme.css', 'economic.json', 'assets/**', 'scripts/pages.mjs', '.github/workflows/pages.yml']
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: false
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  preview:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: node scripts/pages.mjs
-      - uses: actions/configure-pages@v5
+      - uses: actions/upload-artifact@v4
         with:
-          enablement: true
-      - uses: actions/upload-pages-artifact@v3
-        with:
+          name: Daymark-preview
           path: dist/pages
-      - name: Publish
-        id: deployment
-        uses: actions/deploy-pages@v4
+          retention-days: 7
