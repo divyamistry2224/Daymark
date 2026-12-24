@@ -4,6 +4,8 @@
 
 **How many vehicles should be on the road on Friday evening?** Daymark forecasts pickups by shift, converts that forecast into a fleet plan, and shows how the plan changes if demand rises or each vehicle takes fewer trips. The NYC case study uses **114,768,748 yellow taxi records** from 30 monthly files.
 
+**Held-out result:** LightGBM recorded **7.81% WAPE**, a **23.9% relative error reduction** against the last-week baseline (10.26%) across 224 held-out shift forecasts. The four-week mean remains the default under Daymark’s validation criteria.
+
 ![Daymark Demand lab showing forecast demand and fleet capacity by shift](docs/demand.png)
 
 Teams can also load a monthly CSV or explore 16 public economic indicators, test a budget, save a decision and compare it with actual results later. An optional on-device language model routes questions to forecasting and planning tools. The core workflow runs without an API key.
@@ -15,9 +17,9 @@ Teams can also load a monthly CSV or explore 16 public economic indicators, test
 | [Forecast evaluation](releases/evaluation.json) | Compare the validation and test windows, model settings and predictions for each shift. |
 | [Planning assistant](https://divyamistry2224.github.io/Daymark/workspace/?assistant=1) | Ask “What if demand falls 5%?” and inspect the selected calculation. |
 
-## GitHub Pages
+## Public demo
 
-The public workspace uses the packaged indicator snapshot and runs planning tools in the browser. Personal plans use browser storage. Live source revalidation and hosted team accounts require server infrastructure and are unavailable on GitHub Pages. The Pages workflow builds and publishes the static workspace from `main` when GitHub Actions is selected as the Pages source.
+The public workspace uses the packaged indicator snapshot and runs planning tools in the browser. Personal plans use browser storage. Live source revalidation and hosted team accounts require server infrastructure and are unavailable on GitHub Pages. GitHub Actions publishes the demo from `main`.
 
 ## Quick start
 
@@ -35,7 +37,7 @@ The May 2024–October 2026 run processed 114,768,748 rows across 30 TLC Parquet
 | Four-week mean | 11.92% | 11.32% |
 | LightGBM | 10.08% | 7.81% |
 
-The four-week mean remains the default. LightGBM won three of six validation blocks against it. Promotion requires four and a 2% relative reduction in aggregate error. The final 224 shift outcomes were reserved for reporting. The model is available for comparison and is scored inside the deployed Worker. [Training, source checks, MLflow restoration and limitations](pipeline/README.md).
+The four-week mean remains the default. LightGBM won three of six validation blocks against it. Promotion requires four and a 2% relative reduction in aggregate error. The final 224 shift outcomes were reserved for reporting. The public demo includes the model comparison and predictions from the packaged evaluation. [Training, source checks, MLflow restoration and limitations](pipeline/README.md).
 
 ## Planning assistant and industry workspaces
 
